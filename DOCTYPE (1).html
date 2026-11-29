@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <meta name="description" content="A personal art gallery. A little space for things made by hand.">
+  <title>Open Studio — My Art Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --paper:#f4f1e9; --ink:#272c26; --muted:#62675e; --line:#d3d5c8; --green:#325c43; --lime:#d6ed80; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:"DM Sans",sans-serif; }
+    button,input { font:inherit; }
+    button,a,input { -webkit-tap-highlight-color:transparent; }
+    button { cursor:pointer; }
+    a { color:inherit; text-decoration:none; }
+    button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid var(--green); outline-offset:5px; }
+    .wrap { width:min(1320px,calc(100% - 40px)); margin:auto; }
+    header { min-height:94px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:20px; }
+    .brand { font:800 22px "Syne",sans-serif; letter-spacing:-1px; display:flex; gap:12px; align-items:center; }
+    .brand span { color:var(--green); font-size:31px; }
+    nav { display:flex; gap:24px; font-size:13px; align-items:center; }
+    nav a:hover { text-decoration:underline; text-underline-offset:6px; }
+    h1,h2,h3 { font-family:"Syne",sans-serif; }
+    .hero { padding:65px 0 50px; display:grid; gap:28px; position:relative; }
+    .eyebrow { font-size:10px; letter-spacing:2px; text-transform:uppercase; display:flex; gap:9px; align-items:center; }
+    .eyebrow::before { content:""; height:7px; width:7px; background:var(--green); border-radius:50%; }
+    h1 { font-size:clamp(54px,8.3vw,112px); font-weight:600; line-height:.98; letter-spacing:-.065em; margin:22px 0 0; }
+    h1 em { font-style:normal; color:var(--green); }
+    .hero-aside { max-width:310px; align-self:end; }
+    .hero-aside p { font-size:15px; line-height:1.8; color:var(--muted); }
+    .button { border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:13px 20px; border-radius:100px; display:inline-flex; gap:16px; align-items:center; justify-content:center; font-size:13px; transition:transform .2s,background .2s; }
+    .button:hover { transform:translateY(-3px); background:var(--green); }
+    .button:active { transform:scale(.97); }
+    .button.secondary { color:var(--ink); background:transparent; border-color:var(--line); }
+    .button.secondary:hover { background:var(--lime); }
+    .uploader { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:28px 0; display:grid; gap:20px; }
+    .upload-heading { margin:0 0 8px; font-size:22px; letter-spacing:-.8px; }
+    .small { font-size:12px; color:var(--muted); line-height:1.7; margin:0; }
+    .dropzone { border:1px dashed #8e9989; padding:22px; display:flex; gap:20px; align-items:center; justify-content:space-between; transition:background .2s; }
+    .dropzone.drag { background:var(--lime); border-color:var(--green); }
+    .upload-symbol { font-size:32px; color:var(--green); }
+    .drop-copy { flex:1; }
+    .drop-copy strong { display:block; font-size:14px; margin-bottom:5px; }
+    .toolbar { padding:35px 0 25px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; }
+    .toolbar h2 { font-size:25px; margin:0; letter-spacing:-1px; }
+    .count { font:400 12px "DM Sans",sans-serif; margin-left:9px; color:var(--muted); }
+    .search { border:0; border-bottom:1px solid var(--line); background:transparent; padding:10px 0; width:220px; color:var(--ink); border-radius:0; }
+    .gallery { display:grid; grid-template-columns:1fr; gap:35px 25px; padding-bottom:55px; }
+    .art { min-width:0; animation:arrive .6s both; }
+    .art-visual { position:relative; background:#e5e7dc; overflow:hidden; }
+    .art-open { display:block; width:100%; border:0; padding:0; background:transparent; }
+    .art img { display:block; width:100%; height:360px; object-fit:contain; transition:transform .5s; }
+    .art-open:hover img { transform:scale(1.035); }
+    .art-meta { padding:15px 0; display:flex; justify-content:space-between; gap:12px; align-items:start; border-bottom:1px solid var(--line); }
+    .art h3 { font-size:18px; margin:0 0 7px; letter-spacing:-.5px; overflow-wrap:anywhere; }
+    .art-meta p { color:var(--muted); font-size:11px; margin:0; }
+    .art-tools { display:flex; gap:5px; }
+    .icon-button { border:0; background:transparent; color:var(--muted); padding:5px; font-size:11px; }
+    .icon-button:hover { color:var(--green); text-decoration:underline; }
+    .empty { grid-column:1/-1; padding:45px 20px; text-align:center; background:linear-gradient(120deg,#e8ebdf,#eee9db); }
+    .empty svg { width:180px; height:150px; }
+    .empty h3 { font-size:27px; margin:15px 0 10px; }
+    .empty p { color:var(--muted); font-size:14px; }
+    .publish { background:var(--green); color:var(--paper); padding:32px; display:grid; gap:20px; margin-bottom:50px; }
+    .publish h2 { margin:0 0 12px; font-size:30px; letter-spacing:-1px; }
+    .publish p { margin:0; font-size:13px; line-height:1.8; max-width:640px; color:#e1e8dd; }
+    .publish .button { background:var(--lime); color:var(--ink); border:0; align-self:center; }
+    .about { padding:10px 0 55px; display:grid; gap:22px; }
+    .about h2 { margin:0; max-width:620px; font-size:clamp(30px,4vw,48px); line-height:1.15; letter-spacing:-2px; }
+    .about p { max-width:530px; line-height:1.8; font-size:14px; color:var(--muted); }
+    footer { border-top:1px solid var(--line); padding:25px 0; display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:11px; }
+    #status { min-height:22px; margin:12px 0 0; font-size:12px; color:var(--green); }
+    dialog { border:0; padding:0; background:var(--paper); color:var(--ink); max-width:min(1000px,94vw); width:100%; }
+    dialog::backdrop { background:#172018da; backdrop-filter:blur(6px); }
+    .modal-top { padding:18px 22px; display:flex; justify-content:space-between; align-items:center; gap:20px; }
+    .modal-top h2 { font-size:20px; margin:0; }
+    .modal-image { display:block; width:100%; max-height:75vh; object-fit:contain; background:#e5e7dc; }
+    .hero { animation:arrive .8s both; }
+    .uploader { animation:arrive .8s .15s both; }
+    @keyframes arrive { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+    @media(min-width:700px) {
+      .wrap { width:min(1320px,calc(100% - 80px)); }
+      .hero { grid-template-columns:1fr 310px; gap:45px; }
+      .uploader { grid-template-columns:1fr 1.5fr; align-items:center; }
+      .gallery { grid-template-columns:repeat(2,1fr); }
+      .publish { grid-template-columns:1fr auto; padding:40px; }
+      .about { grid-template-columns:1fr 2fr; }
+    }
+    @media(min-width:1100px) { .gallery { grid-template-columns:repeat(3,1fr); } }
+    @media(max-width:450px) {
+      nav { gap:14px; font-size:11px; }
+      .brand { font-size:18px; }
+      .dropzone { flex-wrap:wrap; }
+      .dropzone .button { width:100%; }
+      .art img { height:320px; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="#" class="brand"><span aria-hidden="true">✳</span>open studio</a>
+      <nav aria-label="Main navigation">
+        <a href="#collection">Collection</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">An independent art space</div>
+          <h1>Made by hand.<br><em>Shared with you.</em></h1>
+        </div>
+        <div class="hero-aside">
+          <p>A home for sketches, paintings, experiments, and everything in between. Welcome to my little corner of creativity.</p>
+          <a class="button secondary" href="#collection">Explore the collection <span aria-hidden="true">↘</span></a>
+        </div>
+      </section>
+
+      <section class="uploader editor-only" aria-labelledby="upload-title">
+        <div>
+          <h2 class="upload-heading" id="upload-title">Make room for your art.</h2>
+          <p class="small">Add JPG, PNG, WebP, or GIF images. Multiple files welcome.<br>Saved in this browser—not automatically uploaded to GitHub.</p>
+        </div>
+        <div>
+          <div class="dropzone" id="dropzone">
+            <span class="upload-symbol" aria-hidden="true">↥</span>
+            <div class="drop-copy">
+              <strong>Drop your artwork here</strong>
+              <p class="small">Or choose images from your device</p>
+            </div>
+            <button class="button" id="choose" type="button">Add artwork +</button>
+            <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+          </div>
+          <p id="status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="collection" aria-labelledby="collection-title">
+        <div class="toolbar">
+          <h2 id="collection-title">The collection <span class="count" id="count">00 works</span></h2>
+          <input class="search" type="search" id="search" placeholder="Find an artwork…" aria-label="Search artwork by title">
+        </div>
+        <div class="gallery" id="gallery"></div>
+      </section>
+
+      <section class="publish editor-only">
+        <div>
+          <h2>Ready to share your studio?</h2>
+          <p>Download your public gallery as <strong>index.html</strong>, then upload it to your GitHub repository and enable Settings → Pages → Deploy from a branch → main → / (root). Your artwork is included in the file. Keep this original editor file separately to add more art later.</p>
+        </div>
+        <button class="button" id="export" type="button">Download public gallery ↗</button>
+      </section>
+
+      <section class="about" id="about">
+        <div class="eyebrow">Behind the artwork</div>
+        <div>
+          <h2>A little curiosity.<br>A lot of making.</h2>
+          <p>This is my space to explore color, texture, and the things that catch my eye. Some pieces are finished. Some are happy experiments. Every one is part of the journey.</p>
+        </div>
+      </section>
+    </main>
+    <footer><span>© <span id="year"></span> Open Studio</span><span>Art belongs out in the world. ✳</span></footer>
+  </div>
+
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="modal-top">
+      <h2 id="viewer-title"></h2>
+      <button class="button secondary" id="close-viewer" type="button">Close ×</button>
+    </div>
+    <img class="modal-image" id="viewer-image" alt="">
+  </dialog>
+
+  <script id="app-script">
+    /*
+      Save this original file as your editor.
+      Artwork is stored locally in IndexedDB.
+      Export produces a separate, public index.html with embedded artwork.
+    */
+    const PUBLIC_ART = null;
+    const publicMode = Array.isArray(PUBLIC_ART);
+    let artworks = [];
+    let db;
+    const $ = id => document.getElementById(id);
+    const status = text => { $("status").textContent = text; };
+    $("year").textContent = new Date().getFullYear();
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open("open-studio-gallery", 1);
+        request.onupgradeneeded = () => request.result.createObjectStore("artworks", { keyPath: "id" });
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function databaseAction(mode, action) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction("artworks", mode);
+        const request = action(transaction.objectStore("artworks"));
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    }
+
+    function render() {
+      const query = $("search").value.toLowerCase().trim();
+      const visible = artworks.filter(art => art.title.toLowerCase().includes(query));
+      $("count").textContent = `${String(artworks.length).padStart(2, "0")} ${artworks.length === 1 ? "work" : "works"}`;
+      $("gallery").replaceChildren();
+
+      if (!visible.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = '<svg viewBox="0 0 180 150" aria-hidden="true"><path fill="#325c43" d="M20 135V65a50 50 0 0 1 100 0v70H90V65a20 20 0 0 0-40 0v70Z"/><circle cx="133" cy="47" r="29" fill="#d6ed80"/><path d="M95 135v-25h22V87h23V65h23v70Z" fill="#d18a62"/><path d="M15 115q55-55 92 0t63-10" fill="none" stroke="#272c26" stroke-width="3"/></svg>';
+        const heading = document.createElement("h3");
+        heading.textContent = query ? "No matching artworks." : "Your next masterpiece goes here.";
+        const text = document.createElement("p");
+        text.textContent = query ? "Try a different title." : publicMode ? "The collection is coming soon." : "Add your first image to start your collection.";
+        empty.append(heading, text);
+        $("gallery").append(empty);
+      }
+
+      visible.forEach((art, index) => {
+        const article = document.createElement("article");
+        article.className = "art";
+        article.style.animationDelay = `${Math.min(index * .07, .4)}s`;
+
+        const visual = document.createElement("div");
+        visual.className = "art-visual";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "art-open";
+        open.setAttribute("aria-label", `View ${art.title}`);
+        const image = document.createElement("img");
+        image.src = art.data;
+        image.alt = art.title;
+        image.loading = "lazy";
+        open.append(image);
+        open.addEventListener("click", () => {
+          $("viewer-title").textContent = art.title;
+          $("viewer-image").src = art.data;
+          $("viewer-image").alt = art.title;
+          $("viewer").showModal();
+        });
+        visual.append(open);
+
+        const meta = document.createElement("div");
+        meta.className = "art-meta";
+        const info = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = art.title;
+        const subtitle = document.createElement("p");
+        subtitle.textContent = `${art.width} × ${art.height} · Digital collection`;
+        info.append(title, subtitle);
+        meta.append(info);
+
+        if (!publicMode) {
+          const tools = document.createElement("div");
+          tools.className = "art-tools";
+          const rename = document.createElement("button");
+          rename.className = "icon-button";
+          rename.textContent = "Rename";
+          rename.setAttribute("aria-label", `Rename ${art.title}`);
+          rename.onclick = async () => {
+            const name = prompt("Artwork title", art.title);
+            if (!name || !name.trim()) return;
+            const updated = { ...art, title: name.trim().slice(0, 150) };
+            try {
+              await databaseAction("readwrite", store => store.put(updated));
+              artworks = artworks.map(item => item.id === art.id ? updated : item);
+              render();
+            } catch { status("Could not save that change. Please try again."); }
+          };
+          const remove = document.createElement("button");
+          remove.className = "icon-button";
+          remove.textContent = "Remove";
+          remove.setAttribute("aria-label", `Remove ${art.title}`);
+          remove.onclick = async () => {
+            if (!confirm(`Remove "${art.title}" from this browser's collection?`)) return;
+            try {
+              await databaseAction("readwrite", store => store.delete(art.id));
+              artworks = artworks.filter(item => item.id !== art.id);
+              render();
+              status("Artwork removed.");
+            } catch { status("Could not remove the artwork. Please try again."); }
+          };
+          tools.append(rename, remove);
+          meta.append(tools);
+        }
+        article.append(visual, meta);
+        $("gallery").append(article);
+      });
+    }
+
+    async function prepareImage(file) {
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+        throw new Error("Use JPG, PNG, WebP, or GIF images.");
+      }
+      if (file.size > 20 * 1024 * 1024) throw new Error("Each original image must be under 20 MB.");
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const ratio = Math.min(1, 2000 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+        canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+        return {
+          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+          title: file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ").slice(0, 150),
+          data: canvas.toDataURL("image/webp", .88),
+          width: canvas.width,
+          height: canvas.height,
+          created: Date.now()
+        };
+      } finally { URL.revokeObjectURL(url); }
+    }
+
+    async function upload(files) {
+      if (!db) return status("Browser storage is unavailable. Try a regular browser window.");
+      $("choose").disabled = true;
+      let added = 0;
+      const errors = [];
+      for (const file of files) {
+        status(`Preparing ${file.name}…`);
+        try {
+          const art = await prepareImage(file);
+          await databaseAction("readwrite", store => store.put(art));
+          artworks.unshift(art);
+          added++;
+        } catch (error) {
+          errors.push(`${file.name}: ${error.name === "QuotaExceededError" ? "Browser storage is full." : error.message || "Unable to save image."}`);
+        }
+      }
+      render();
+      status(`${added} artwork${added === 1 ? "" : "s"} saved in this browser. ${errors.join(" ")}${added ? " Download your public gallery to publish or back up your collection." : ""}`);
+      $("choose").disabled = false;
+      $("files").value = "";
+    }
+
+    $("choose").onclick = () => $("files").click();
+    $("files").onchange = event => upload(Array.from(event.target.files));
+    $("search").oninput = render;
+    $("close-viewer").onclick = () => $("viewer").close();
+    $("viewer").addEventListener("click", event => {
+      if (event.target === $("viewer")) {
+        const rect = $("viewer").getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $("viewer").close();
+      }
+    });
+
+    const dropzone = $("dropzone");
+    ["dragenter", "dragover"].forEach(type => dropzone.addEventListener(type, event => {
+      event.preventDefault();
+      dropzone.classList.add("drag");
+    }));
+    ["dragleave", "drop"].forEach(type => dropzone.addEventListener(type, event => {
+      event.preventDefault();
+      dropzone.classList.remove("drag");
+    }));
+    dropzone.addEventListener("drop", event => upload(Array.from(event.dataTransfer.files)));
+
+    $("export").onclick = () => {
+      if (!artworks.length) return status("Add at least one artwork before exporting.");
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("#viewer").removeAttribute("open");
+      clone.querySelector("#viewer-image").removeAttribute("src");
+      clone.querySelector("#viewer-title").textContent = "";
+      clone.querySelector("#search").setAttribute("value", "");
+      const safeData = JSON.stringify(artworks).replace(/</g, "\\u003c");
+      const script = clone.querySelector("#app-script");
+      script.textContent = script.textContent.replace("const PUBLIC_ART = null;", `const PUBLIC_ART = ${safeData};`);
+      const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "index.html";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      status("Public gallery downloaded. Upload this index.html to GitHub. Keep the original editor file for future updates.");
+    };
+
+    async function init() {
+      if (publicMode) {
+        document.querySelectorAll(".editor-only").forEach(element => element.hidden = true);
+        // Explicitly override layout display rules on hidden editor sections.
+        document.querySelectorAll(".editor-only").forEach(element => element.style.display = "none");
+        artworks = PUBLIC_ART;
+      } else {
+        try {
+          db = await openDatabase();
+          artworks = await databaseAction("readonly", store => store.getAll());
+          artworks.sort((a, b) => b.created - a.created);
+          status("Your images stay on this device until you export and publish. Images are optimized to 2000 px; animated GIFs become still images.");
+        } catch {
+          status("Local storage could not be opened. Use a regular browser window with storage enabled.");
+          $("choose").disabled = true;
+        }
+      }
+      render();
+    }
+    init();
+  </script>
+</body>
+</html>
